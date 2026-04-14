@@ -1,0 +1,587 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `2c7dce0d-3408-4ea2-8b3b-d59841a5b6d5`  
+> - **Started:** 4/14/2026, 11:08:36 AM  
+> - **Duration:** 56s  
+> - **Exported:** 4/14/2026, 11:09:33 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_dbfd7e90.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_dbfd7e90.txt.**
+
+/tmp/prompt_dbfd7e90.txt
+
+<details>
+<summary>60 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo  (read & edit files here)
+8. - Docker container: bugbash-657131ad  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest version, I'm getting a `KeyError` instead of a `ValueError` when I pass an unsupported format name to `get_formatted_string()`. For example:
+12. 
+13. ```python
+14. from prettytable import PrettyTable
+15. 
+16. t = PrettyTable(["Name", "Score"])
+17. t.add_row(["Alice", 95])
+18. t.add_row(["Bob", 87])
+19. 
+20. try:
+21.     print(t.get_formatted_string("pdf"))
+22. except ValueError as e:
+23.     print(f"Caught expected error: {e}")
+24. ```
+25. 
+26. This used to print `Caught expected error: Invalid format pdf. Must be one of: text, html, json, csv, latex or mediawiki`. Now it crashes with an unhandled `KeyError: 'pdf'` instead of raising a `ValueError`.
+27. 
+28. I rely on catching `ValueError` to show a friendly error message to my users when they request an unsupported export format. Since the upgrade, my application crashes with a raw `KeyError` traceback instead.
+29. 
+30. I'm running Python 3.10 on Ubuntu 22.04. I noticed the library now seems to support an RST format as well, so maybe something changed in how format names are looked up? Not sure if that's related.
+31. 
+32. This is a breaking change in the error contract — code that caught `ValueError` for bad format names no longer works.
+33. 
+34. ## Setup (if needed)
+35. ```bash
+36. docker exec bugbash-657131ad bash -c "cd /repo && pip install -e ."
+37. ```
+38. 
+39. ## Testing
+40. Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo are immediately visible
+41. in the container. No sync step is needed.
+42. ```bash
+43. docker exec bugbash-657131ad bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs"
+44. ```
+45. 
+46. ## Workflow
+47. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo.
+48.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+49. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+50. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo.
+51. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+52.    docker exec bugbash-657131ad bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs"
+53. 5. **Iterate** until all tests pass.
+54. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo && git diff` to output the final patch.
+55. 
+56. IMPORTANT:
+57. - Only modify files necessary to fix the bug.
+58. - Do NOT refactor or change unrelated code.
+59. - Ensure ALL existing tests still pass.
+60.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `bash`
+
+**Inspect repo status**
+
+$ git --no-pager status --short && echo '---' && git --no-pager branch --show-current && echo '---' && ls -1
+
+<details>
+<summary>17 lines</summary>
+
+```
+?? final_prompt.txt
+---
+main
+---
+CHANGELOG.md
+LICENSE
+README.md
+RELEASING.md
+case_metadata.json
+final_prompt.txt
+pyproject.toml
+requirements-mypy.txt
+src
+test_synthetic_0.py
+tests
+tox.ini
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### 💬 Copilot
+
+I found the regression area; now I’m narrowing it to the format dispatch and error handling path.
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `sql`
+
+**Track bugfix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track bugfix todo",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES ('fix-invalid-format-error', 'Fix invalid format exception', 'Inspect format dispatch in src and restore ValueError for unsupported get_formatted_string formats.', 'in_progress');"
+}
+```
+
+</details>
+
+```
+1 row(s) inserted. Last inserted row ID: 1.
+```
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "get_formatted_string|rst|mediawiki|latex|json|csv|html",
+  "path": "/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 300
+}
+```
+
+</details>
+
+<details>
+<summary>106 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:37:from html.parser import HTMLParser
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:165:    xhtml: bool
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:195:    _xhtml: bool
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:257:        start - index of first data row to include in output
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:347:            "xhtml",
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:483:        self._xhtml = kwargs["xhtml"] or False
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:545:    def _repr_html_(self) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:547:        Returns get_html_string value by default
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:550:        return self.get_html_string()
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:561:    # Firstly, in the property setters defined in the ATTRIBUTE MANAGEMENT section.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:598:            "xhtml",
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:727:                or (bits[1][-1] == "f" and bits[1].rstrip("f").isdigit())
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:795:    def xhtml(self) -> bool:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:797:        return self._xhtml
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:799:    @xhtml.setter
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:800:    def xhtml(self, val: bool) -> None:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:801:        self._validate_option("xhtml", val)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:802:        self._xhtml = val
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1057:        start - index of first data row to include in output"""
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1720:            self._set_rst_style()
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1741:    def _set_rst_style(self) -> None:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1985:    def get_formatted_string(self, out_format: str = "text", **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1989:        out_format - resulting table format. Supported formats: text, html,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1990:            json, csv, latex, mediawiki, rst
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1995:            "html": self.get_html_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1996:            "json": self.get_json_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1997:            "csv": self.get_csv_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1998:            "latex": self.get_latex_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1999:            "mediawiki": self.get_mediawiki_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2000:            "rst": self.get_rst_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2004:    def get_rst_string(self, **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2203:        start - index of first data row to include in output
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2580:    def get_csv_string(self, **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2583:        Keyword arguments are first interpreted as table formatting options, and
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2584:        then any unused keyword arguments are passed to csv.writer(). For
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2585:        example, get_csv_string(header=False, delimiter='\t') would use
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2587:        delimiter as a csv.writer keyword argument.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2589:        import csv
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2592:        csv_options = {
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2595:        csv_buffer = io.StringIO()
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2596:        csv_writer = csv.writer(csv_buffer, **csv_options)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2600:                csv_writer.writerow(
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2604:                csv_writer.writerow(self._field_names)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2613:            csv_writer.writerow(row)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2615:        return csv_buffer.getvalue()
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2620:    def get_json_string(self, **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2623:        Keyword arguments are first interpreted as table formatting options, and
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2624:        then any unused keyword arguments are passed to json.dumps(). For
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2625:        example, get_json_string(header=False, indent=2) would use header as
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2627:        json.dumps keyword argument.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2629:        import json
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2632:        json_options: dict[str, Any] = {
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2637:        json_options.update(
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2656:        return json.dumps(objects, **json_options)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2662:    def get_html_string(self, **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2669:        start - index of first data row to include in output
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2696:        xhtml - print <br/> tags if True, <br> tags if False
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2703:            string = self._get_formatted_html_string(options)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2705:            string = self._get_simple_html_string(options)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2709:    def _get_simple_html_string(self, options: OptionsType) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2710:        from html import escape
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2713:        if options["xhtml"]:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2769:    def _get_formatted_html_string(self, options: OptionsType) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2770:        from html import escape
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2774:        if options["xhtml"]:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2878:    def get_latex_string(self, **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2884:        start - index of first data row to include in output
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2906:            string = self._get_formatted_latex_string(options)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2908:            string = self._get_simple_latex_string(options)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2911:    def _get_simple_latex_string(self, options: OptionsType) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:2943:    def _get_formatted_latex_string(self, options: OptionsType) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3005:    def get_mediawiki_string(self, **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3083:def from_csv(fp, field_names: Sequence[str] | None = None, **kwargs) -> PrettyTable:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3084:    import csv
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3100:        reader = csv.reader(fp, **fmtparams)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3102:        dialect = csv.Sniffer().sniff(fp.read(1024))
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3104:        reader = csv.reader(fp, dialect)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3128:def from_json(json_string: str | bytes, **kwargs) -> PrettyTable:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3129:    import json
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3132:    objects = json.loads(json_string)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3213:def from_html(html_code: str, **kwargs) -> list[PrettyTable]:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3220:    parser.feed(html_code)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3224:def from_html_one(html_code: str, **kwargs) -> PrettyTable:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3230:    tables = from_html(html_code, **kwargs)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3234:        msg = "More than one <table> in provided HTML code. Use from_html instead."
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3239:def from_mediawiki(wiki_text: str, **kwargs) -> PrettyTable:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:8:from prettytable import PrettyTable, TableStyle, from_csv
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:22:VALID_OUTPUT_FORMATS = ("text", "html", "json", "csv", "latex", "mediawiki", "rst")
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:51:def read_csv_table(input_stream: io.TextIOBase, **kwargs: Any) -> PrettyTable:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:56:        **kwargs: Additional keyword arguments passed to from_csv.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:61:    return from_csv(input_stream, **kwargs)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:146:        "--csv",
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:210:    if args.csv:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:211:        table = read_csv_table(sys.stdin)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:232:        print(summary.get_formatted_string(args.output_format, **output_kwargs))
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py:238:        print(table.get_formatted_string(args.output_format, **output_kwargs))
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:26:    from_csv,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:28:    from_html,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:29:    from_html_one,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:30:    from_json,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:31:    from_mediawiki,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:54:    "from_csv",
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:56:    "from_html",
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:57:    "from_html_one",
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:58:    "from_json",
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py:59:    "from_mediawiki",
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src**
+
+"**/*.py" in /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src
+
+```
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__main__.py
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/__init__.py
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/colortable.py
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/_version.py
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py (lines 1970-2010)
+
+<details>
+<summary>41 lines</summary>
+
+```
+1970. 
+1971.         self._rows = []
+1972.         self._dividers = []
+1973.         self._field_names = []
+1974.         self._widths = []
+1975. 
+1976.     ##############################
+1977.     # MISC PUBLIC METHODS        #
+1978.     ##############################
+1979. 
+1980.     def copy(self) -> Self:
+1981.         import copy
+1982. 
+1983.         return copy.deepcopy(self)
+1984. 
+1985.     def get_formatted_string(self, out_format: str = "text", **kwargs) -> str:
+1986.         """Return string representation of specified format of table in current state.
+1987. 
+1988.         Arguments:
+1989.         out_format - resulting table format. Supported formats: text, html,
+1990.             json, csv, latex, mediawiki, rst
+1991.         kwargs - passed through to function that performs formatting
+1992.         """
+1993.         _format_dispatch = {
+1994.             "text": self.get_string,
+1995.             "html": self.get_html_string,
+1996.             "json": self.get_json_string,
+1997.             "csv": self.get_csv_string,
+1998.             "latex": self.get_latex_string,
+1999.             "mediawiki": self.get_mediawiki_string,
+2000.             "rst": self.get_rst_string,
+2001.         }
+2002.         return _format_dispatch[out_format](**kwargs)
+2003. 
+2004.     def get_rst_string(self, **kwargs) -> str:
+2005.         """Return string representation of table in reStructuredText grid format.
+2006. 
+2007.         This method produces RST-compatible output without modifying the table's
+2008.         current style. All keyword arguments are passed through to get_string().
+2009. 
+2010.         Arguments:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Invalid format|Must be one of|ValueError\\(",
+  "path": "/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>23 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:645:                raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:654:                raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:660:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:675:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:682:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:689:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:696:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:703:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:713:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:731:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:738:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:745:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:752:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:759:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:767:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:774:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1725:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1866:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1928:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:1954:            raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3235:        raise ValueError(msg)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3278:                raise ValueError(error_message)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py:3282:        raise ValueError(msg)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the regression is a missing validation guard before the formatter lookup. Applying the narrow fix now.
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py\n@@\n     def get_formatted_string(self, out_format: str = \"text\", **kwargs) -> str:\n         \"\"\"Return string representation of specified format of table in current state.\n@@\n         _format_dispatch = {\n             \"text\": self.get_string,\n             \"html\": self.get_html_string,\n             \"json\": self.get_json_string,\n             \"csv\": self.get_csv_string,\n             \"latex\": self.get_latex_string,\n             \"mediawiki\": self.get_mediawiki_string,\n             \"rst\": self.get_rst_string,\n         }\n+        if out_format not in _format_dispatch:\n+            formats = list(_format_dispatch)\n+            msg = (\n+                f\"Invalid format {out_format}. Must be one of: \"\n+                f\"{', '.join(formats[:-1])} or {formats[-1]}\"\n+            )\n+            raise ValueError(msg)\n         return _format_dispatch[out_format](**kwargs)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `bash`
+
+**Run prettytable tests in container**
+
+$ docker exec bugbash-657131ad bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs && python3 -m pytest -q'
+
+<details>
+<summary>16 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestGeneralOutput::test_invalid PASSED
+
+============================== 1 passed in 0.01s ===============================
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+.............................................                            [100%]
+333 passed in 0.62s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### 💬 Copilot
+
+The regression is fixed and the existing suite is green; I’m just capturing the final patch cleanly.
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `sql`
+
+**Complete bugfix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Complete bugfix todo",
+  "query": "UPDATE todos SET status = 'done' WHERE id = 'fix-invalid-format-error';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ git --no-pager diff -- src/prettytable/prettytable.py
+
+<details>
+<summary>18 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index 360a3f0..7f4f641 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -1999,6 +1999,13 @@ class PrettyTable:
+             "mediawiki": self.get_mediawiki_string,
+             "rst": self.get_rst_string,
+         }
++        if out_format not in _format_dispatch:
++            formats = list(_format_dispatch)
++            msg = (
++                f"Invalid format {out_format}. Must be one of: "
++                f"{', '.join(formats[:-1])} or {formats[-1]}"
++            )
++            raise ValueError(msg)
+         return _format_dispatch[out_format](**kwargs)
+ 
+     def get_rst_string(self, **kwargs) -> str:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/prettytable/prettytable.py`: `get_formatted_string()` now validates `out_format` before dispatching, so unsupported names like `"pdf"` raise the expected `ValueError` again instead of bubbling up a `KeyError`.
+
+The change is surgical and preserves the updated supported-format list, including `rst`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
