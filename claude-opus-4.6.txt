@@ -1,0 +1,314 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `6840e84c-4d30-4618-86b5-77c22eab9af8`  
+> - **Started:** 4/14/2026, 11:08:36 AM  
+> - **Duration:** 42s  
+> - **Exported:** 4/14/2026, 11:09:18 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_b58f9b90.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `bash`
+
+**Read task instructions**
+
+$ cat /tmp/prompt_b58f9b90.txt
+
+<details>
+<summary>46 lines</summary>
+
+````
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo  (read & edit files here)
+- Docker container: bugbash-37dd1dff  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest version, I'm getting a `KeyError` instead of a `ValueError` when I pass an unsupported format name to `get_formatted_string()`. For example:
+
+```python
+from prettytable import PrettyTable
+
+t = PrettyTable(["Name", "Score"])
+t.add_row(["Alice", 95])
+t.add_row(["Bob", 87])
+
+try:
+    print(t.get_formatted_string("pdf"))
+except ValueError as e:
+    print(f"Caught expected error: {e}")
+```
+
+This used to print `Caught expected error: Invalid format pdf. Must be one of: text, html, json, csv, latex or mediawiki`. Now it crashes with an unhandled `KeyError: 'pdf'` instead of raising a `ValueError`.
+
+I rely on catching `ValueError` to show a friendly error message to my users when they request an unsupported export format. Since the upgrade, my application crashes with a raw `KeyError` traceback instead.
+
+I'm running Python 3.10 on Ubuntu 22.04. I noticed the library now seems to support an RST format as well, so maybe something changed in how format names are looked up? Not sure if that's related.
+
+This is a breaking change in the error contract — code that caught `ValueError` for bad format names no longer works.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-37dd1dff bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-37dd1dff bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-37dd1dff bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
+<exited with exit code 0>
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src.**
+
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src
+
+```
+prettytable
+```
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src**
+
+"get_formatted_string" (/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src)
+
+```
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/__main__.py
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py**
+
+"get_formatted_string" (/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py)
+
+<details>
+<summary>33 matches</summary>
+
+```
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1983-        return copy.deepcopy(self)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1984-
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py:1985:    def get_formatted_string(self, out_format: str = "text", **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1986-        """Return string representation of specified format of table in current state.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1987-
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1988-        Arguments:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1989-        out_format - resulting table format. Supported formats: text, html,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1990-            json, csv, latex, mediawiki, rst
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1991-        kwargs - passed through to function that performs formatting
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1992-        """
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1993-        _format_dispatch = {
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1994-            "text": self.get_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1995-            "html": self.get_html_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1996-            "json": self.get_json_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1997-            "csv": self.get_csv_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1998-            "latex": self.get_latex_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-1999-            "mediawiki": self.get_mediawiki_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2000-            "rst": self.get_rst_string,
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2001-        }
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2002-        return _format_dispatch[out_format](**kwargs)
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2003-
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2004-    def get_rst_string(self, **kwargs) -> str:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2005-        """Return string representation of table in reStructuredText grid format.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2006-
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2007-        This method produces RST-compatible output without modifying the table's
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2008-        current style. All keyword arguments are passed through to get_string().
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2009-
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2010-        Arguments:
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2011-        All keyword arguments accepted by get_string() are supported.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2012-        RST-specific defaults (header_horizontal_char, hrules, etc.) are applied
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2013-        unless explicitly overridden.
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2014-        """
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py-2015-        clone = self.copy()
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+I can see the issue. On line 2002, the code does `_format_dispatch[out_format](**kwargs)` which raises `KeyError` for unknown formats. The old code must have had a validation check that raised `ValueError`. Let me fix this:
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py
+
+```
+File /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo/src/prettytable/prettytable.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `bash`
+
+**Run targeted test**
+
+$ docker exec bugbash-37dd1dff bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs" 2>&1
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestGeneralOutput::test_invalid PASSED
+
+============================== 1 passed in 0.01s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### 💬 Copilot
+
+Now let me run the full test suite to ensure nothing else is broken:
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-37dd1dff bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py -x --tb=short -q" 2>&1
+
+```
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+.................................................................        [100%]
+209 passed in 0.37s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### 💬 Copilot
+
+All 209 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_claude-opus-4.6_zid120rf/repo && git diff
+
+<details>
+<summary>16 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index 360a3f0..dd4c0c9 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -1999,6 +1999,11 @@ class PrettyTable:
+             "mediawiki": self.get_mediawiki_string,
+             "rst": self.get_rst_string,
+         }
++        if out_format not in _format_dispatch:
++            raise ValueError(
++                f"Invalid format {out_format}. "
++                f"Must be one of: {', '.join(_format_dispatch)}"
++            )
+         return _format_dispatch[out_format](**kwargs)
+ 
+     def get_rst_string(self, **kwargs) -> str:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### 💬 Copilot
+
+**Fix:** Added a validation check in `get_formatted_string()` before the dict lookup. When an unsupported format is passed, it now raises `ValueError` with a descriptive message instead of letting a raw `KeyError` escape. This restores the original error contract that was broken when RST format support was added without the guard check.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
