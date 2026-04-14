@@ -1999,6 +1999,11 @@ class PrettyTable:
             "mediawiki": self.get_mediawiki_string,
             "rst": self.get_rst_string,
         }
+        if out_format not in _format_dispatch:
+            valid_formats = list(_format_dispatch)
+            choices = f"{', '.join(valid_formats[:-1])} or {valid_formats[-1]}"
+            msg = f"Invalid format {out_format}. Must be one of: {choices}"
+            raise ValueError(msg)
         return _format_dispatch[out_format](**kwargs)
 
     def get_rst_string(self, **kwargs) -> str:
