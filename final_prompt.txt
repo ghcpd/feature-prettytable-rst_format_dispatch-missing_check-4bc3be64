@@ -1,0 +1,59 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo  (read & edit files here)
+- Docker container: bugbash-657131ad  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest version, I'm getting a `KeyError` instead of a `ValueError` when I pass an unsupported format name to `get_formatted_string()`. For example:
+
+```python
+from prettytable import PrettyTable
+
+t = PrettyTable(["Name", "Score"])
+t.add_row(["Alice", 95])
+t.add_row(["Bob", 87])
+
+try:
+    print(t.get_formatted_string("pdf"))
+except ValueError as e:
+    print(f"Caught expected error: {e}")
+```
+
+This used to print `Caught expected error: Invalid format pdf. Must be one of: text, html, json, csv, latex or mediawiki`. Now it crashes with an unhandled `KeyError: 'pdf'` instead of raising a `ValueError`.
+
+I rely on catching `ValueError` to show a friendly error message to my users when they request an unsupported export format. Since the upgrade, my application crashes with a raw `KeyError` traceback instead.
+
+I'm running Python 3.10 on Ubuntu 22.04. I noticed the library now seems to support an RST format as well, so maybe something changed in how format names are looked up? Not sure if that's related.
+
+This is a breaking change in the error contract — code that caught `ValueError` for bad format names no longer works.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-657131ad bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-657131ad bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-657131ad bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestGeneralOutput::test_invalid -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-rst_format_dispatch-missing_check-4bc3be64_goldeneye_zcw53br_/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
